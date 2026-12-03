@@ -50,6 +50,17 @@ class Product extends Model
         $query->where('is_active', true);
     }
 
+        /**
+     * Total botol ready stock di semua ukuran AKTIF.
+     * Butuh relasi stocks.size sudah dimuat (with('stocks.size')) agar tidak query berulang.
+     */
+    public function readyStockCount(): int
+    {
+        return $this->stocks
+            ->filter(fn ($stock) => $stock->size?->is_active && $stock->quantity > 0)
+            ->sum('quantity');
+    }
+
     // ===== Accessor: URL gambar siap pakai di <img src="..."> =====
     // Pemakaian di Blade: {{ $product->image_url }}
 

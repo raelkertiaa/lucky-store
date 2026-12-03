@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\SettingController; 
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\ProductController;
@@ -9,8 +10,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductSizeController;
 
 // ===== Publik =====
-// Beranda sementara (halaman bawaan Laravel). Akan diganti di Task 3.
-Route::view('/', 'welcome')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // ===== Pelanggan (wajib login) =====
 Route::middleware('auth')->group(function () {

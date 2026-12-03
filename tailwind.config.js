@@ -11,30 +11,32 @@ export default {
         './resources/views/**/*.blade.php',
     ],
 
-    theme: {
+        theme: {
         extend: {
-            // Font: sans untuk teks biasa, serif untuk judul & nama parfum
+            
             fontFamily: {
-                sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                serif: ['"Playfair Display"', ...defaultTheme.fontFamily.serif],
+                // Toko: Jost (teks) + Bodoni Moda (judul, nama aroma)
+                sans: ['Jost', ...defaultTheme.fontFamily.sans],
+                serif: ['"Bodoni Moda"', ...defaultTheme.fontFamily.serif],
+                // Panel admin tetap Inter (lebih nyaman untuk tabel & angka)
+                ui: ['Inter', ...defaultTheme.fontFamily.sans],
             },
-
-            // Palet warna Lucky Store (diambil dari logo)
             colors: {
-                onyx: '#0E0E0F',       // latar utama website pelanggan
+                onyx: '#000000',        // latar toko: hitam murni
                 charcoal: {
-                    DEFAULT: '#1C1C1E', // kartu / panel
-                    light: '#26262A',   // latar gambar, input
-                    line: '#3A3220',    // garis tepi bernuansa emas gelap
+                    DEFAULT: '#14120E', // permukaan sedikit terangkat (footer, panel)
+                    light: '#1F1B15',   // latar input
+                    line: '#2A2418',    // garis halus bernuansa emas gelap
                 },
                 gold: {
-                    DEFAULT: '#D99E1E', // warna logo: tombol utama, badge
-                    light: '#F2C35B',   // harga, efek hover
-                    dark: '#A87812',    // tombol saat ditekan
-                    ink: '#1A1204',     // teks di atas latar emas
+                    DEFAULT: '#D99E1E', // emas logo: tombol utama, garis rak
+                    light: '#E8C46A',   // harga
+                    dark: '#A87812',
+                    ink: '#000000',     // teks di atas emas
                 },
-                silver: '#C9C9CC',     // teks sekunder di latar gelap
-                ivory: '#FAF6EC',      // teks utama di latar gelap
+                ivory: '#F3EEE3',       // teks utama
+                silver: '#BDB6A6',      // teks pendukung
+                muted: '#8F8878',       // teks keterangan
             },
         },
     },
