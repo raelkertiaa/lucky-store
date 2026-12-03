@@ -37,12 +37,14 @@ class ProductSize extends Model
      */
     protected static function booted(): void
     {
-        static::created(function (ProductSize $size) {
+               static::created(function (ProductSize $size) {
+            $threshold = (int) Setting::get('default_low_stock', 2);
+
             Product::withTrashed()->pluck('id')->each(
-                fn ($productId) => ProductStock::firstOrCreate([
-                    'product_id' => $productId,
-                    'product_size_id' => $size->id,
-                ])
+                fn ($productId) => ProductStock::firstOrCreate(
+                    ['product_id' => $productId, 'product_size_id' => $size->id],
+                    ['low_stock_threshold' => $threshold]
+                )
             );
         });
     }

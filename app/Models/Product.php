@@ -86,13 +86,14 @@ class Product extends Model
             }
         });
 
-        // Setelah produk baru dibuat: buat baris stok (0) untuk setiap ukuran
-        static::created(function (Product $product) {
+               static::created(function (Product $product) {
+            $threshold = (int) Setting::get('default_low_stock', 2);
+
             ProductSize::pluck('id')->each(
-                fn ($sizeId) => ProductStock::firstOrCreate([
-                    'product_id' => $product->id,
-                    'product_size_id' => $sizeId,
-                ])
+                fn ($sizeId) => ProductStock::firstOrCreate(
+                    ['product_id' => $product->id, 'product_size_id' => $sizeId],
+                    ['low_stock_threshold' => $threshold]   // dipakai hanya saat baris baru dibuat
+                )
             );
         });
     }
