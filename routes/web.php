@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingController; 
+use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategoryController;
@@ -39,6 +42,23 @@ Route::middleware(['auth', 'admin'])
             ->except('show')
             ->names('sizes')
             ->parameters(['ukuran' => 'size']);
+
+        Route::resource('produk', ProductController::class)
+            ->except('show')
+            ->names('products')
+            ->parameters(['produk' => 'product']);
+
+        // Tombol cepat aktif/nonaktif dari halaman daftar
+        Route::patch('produk/{product}/toggle', [ProductController::class, 'toggle'])
+            ->name('products.toggle');
+
+        Route::get('stok', [StockController::class, 'index'])->name('stocks.index');
+        Route::get('stok/riwayat', [StockController::class, 'history'])->name('stocks.history');
+        Route::post('stok/{stock}/restock', [StockController::class, 'restock'])->name('stocks.restock');
+        Route::post('stok/{stock}/koreksi', [StockController::class, 'adjust'])->name('stocks.adjust');
+
+        Route::get('pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');
     });
 
 // Route login/register/lupa password dari Breeze
