@@ -10,8 +10,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&display=swap" rel="stylesheet">    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
     {{-- Memuat CSS (Tailwind) dan JS hasil build Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
