@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\SettingController; 
@@ -25,6 +26,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+      Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+        Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+        Route::patch('/keranjang/{item}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('/keranjang/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
+
+        Route::get('/pre-order', [CartController::class, 'createPreorder'])->name('preorder.create');
+        Route::post('/pre-order', [CartController::class, 'storePreorder'])->name('preorder.store');
 });
 
 // ===== Admin (wajib login + harus admin) =====

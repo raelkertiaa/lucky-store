@@ -43,8 +43,11 @@
             </nav>
 
             <div class="ml-auto flex items-center gap-6 text-[15px]">
-                @if (Route::has('cart.index'))
-                    <a href="{{ route('cart.index') }}" class="text-silver hover:text-ivory">Keranjang</a>
+               @if (Route::has('cart.index'))
+                @php $cartCount = auth()->check() ? auth()->user()->cartItems()->sum('quantity') : 0; @endphp
+                  <a href="{{ route('cart.index') }}" class="text-silver hover:text-ivory">
+                     Keranjang @if ($cartCount) <span class="text-gold">({{ $cartCount }})</span> @endif
+                     </a>
                 @endif
 
                 @auth
