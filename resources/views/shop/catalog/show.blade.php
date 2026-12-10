@@ -67,26 +67,25 @@
                             <button type="button" @click="qty = Math.max(1, qty - 1)" class="px-4 py-2.5 text-silver hover:text-ivory" aria-label="Kurangi">−</button>
                             <span class="w-10 text-center text-ivory" x-text="qty"></span>
                             {{-- Ready: maksimal = stok. Pre-order: maksimal 20 --}}
-                            <button type="button" @click="qty = Math.min(ready ? selected.qty : 20, qty + 1)" class="px-4 py-2.5 text-silver hover:text-ivory" aria-label="Tambah">+</button>
+                            <button type="button" @click="qty = Math.min(20, qty + 1)" class="px-4 py-2.5 text-silver hover:text-ivory" aria-label="Tambah">+</button>
                         </div>
 
-                        @if (Route::has('cart.store'))
-                            <form method="POST" action="{{ route('cart.store') }}">
-                                @csrf
-                                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                <input type="hidden" name="product_size_id" :value="selectedId">
-                                <input type="hidden" name="quantity" :value="qty">
-                                <input type="hidden" name="type" :value="ready ? 'ready' : 'preorder'">
-                                <button class="bg-gold px-6 py-3 text-[15px] font-medium text-gold-ink hover:bg-gold-light"
-                                        x-text="ready ? 'Masukkan keranjang' : 'Pre-order ukuran ini'"></button>
-                            </form>
-                        @else
-                            <p class="text-sm text-muted">Pemesanan dibuka setelah fitur keranjang selesai.</p>
-                        @endif
+                        @auth
+    <form method="POST" action="{{ route('cart.store') }}">
+        @csrf
+        <input type="hidden" name="product_id" value="{{ $product->id }}">
+        <input type="hidden" name="product_size_id" :value="selectedId">
+        <input type="hidden" name="quantity" :value="qty">
+        <button class="bg-gold px-6 py-3 text-[15px] font-medium text-gold-ink hover:bg-gold-light"
+                x-text="ready ? 'Masukkan keranjang' : 'Pre-order ukuran ini'"></button>
+    </form>
+@else
+    <a href="{{ route('login') }}" class="bg-gold px-6 py-3 text-[15px] font-medium text-gold-ink hover:bg-gold-light">Masuk untuk memesan</a>
+@endauth
                     </div>
 
-                    <p class="mt-4 text-sm text-muted" x-show="!ready" x-cloak>
-                        Ukuran ini sedang kosong. Owner akan mengecek ke toko utama, lalu mengirim tagihan lewat WhatsApp.
+                    <p class="mt-4 text-sm text-muted" x-show="ready && qty > selected.qty" x-cloak>
+                     Stok tinggal <span x-text="selected.qty"></span>. Sisanya akan masuk sebagai pre-order.
                     </p>
                 @else
                     <p class="mt-10 text-[15px] text-silver">Ukuran untuk aroma ini belum tersedia.</p>
