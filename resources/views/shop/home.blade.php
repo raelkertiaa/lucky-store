@@ -7,8 +7,12 @@
                  x-init="if (n > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => i = (i + 1) % n, 6000)">
 
                 @foreach ($banners as $index => $banner)
-                    <div x-show="i === {{ $index }}" x-transition.opacity.duration.700ms
-                         class="grid items-end gap-10 [grid-area:1/1] md:grid-cols-[1.3fr_1fr]">
+                    <div x-show="i === {{ $index }}"
+     x-transition:enter="transition-opacity duration-500 delay-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:leave="transition-opacity duration-300"
+     x-transition:leave-end="opacity-0"
+     class="grid items-end gap-10 [grid-area:1/1] md:grid-cols-[1.3fr_1fr]">
                         <div>
                             {{-- Nama aroma = elemen utama halaman --}}
                             <h1 class="font-serif text-6xl leading-[0.92] tracking-tight text-ivory sm:text-7xl lg:text-8xl">
@@ -35,8 +39,8 @@
                             @endif
                         </div>
 
-                        <img src="{{ $banner->promo_image_url }}" alt="Poster {{ $banner->name }}"
-                             class="max-h-[440px] w-full object-contain md:justify-self-end">
+                       <img src="{{ $banner->promo_image_url }}" alt="Poster {{ $banner->name }}"
+     class="h-auto max-h-[440px] w-auto max-w-full rounded-xl md:justify-self-end">
                     </div>
                 @endforeach
             </div>
