@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\SettingController; 
 use App\Http\Controllers\Admin\StockController;
@@ -11,6 +12,9 @@ use App\Http\Controllers\Admin\ProductSizeController;
 
 // ===== Publik =====
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+// {product:slug} = cari produk berdasarkan kolom slug, bukan id → URL /produk/black-emotion
+Route::get('/produk/{product:slug}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // ===== Pelanggan (wajib login) =====
 Route::middleware('auth')->group(function () {
