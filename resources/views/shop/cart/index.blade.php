@@ -38,14 +38,7 @@
             <div class="mt-14 flex flex-col-reverse items-start gap-6 border-t border-charcoal-line pt-8 sm:flex-row sm:items-center sm:justify-between">
                 <a href="{{ route('preorder.create') }}" class="text-[15px] text-silver hover:text-ivory">Tambah pre-order aroma lain</a>
 
-                @if (Route::has('checkout.store'))
-                    <form method="POST" action="{{ route('checkout.store') }}">
-                        @csrf
-                        <button class="bg-gold px-8 py-3 text-[15px] font-medium text-gold-ink hover:bg-gold-light">Lanjut checkout</button>
-                    </form>
-                @else
-                    <p class="text-sm text-muted">Checkout dibuka di tahap berikutnya.</p>
-                @endif
+                <a href="{{ route('checkout.create') }}" class="bg-gold px-8 py-3 text-[15px] font-medium text-gold-ink hover:bg-gold-light">Lanjut checkout</a>
             </div>
 
             @if ($ready->isNotEmpty() && $preorder->isNotEmpty())

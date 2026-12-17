@@ -10,6 +10,8 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductSizeController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 
 // ===== Publik =====
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -27,13 +29,20 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-      Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
-        Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
-        Route::patch('/keranjang/{item}', [CartController::class, 'update'])->name('cart.update');
-        Route::delete('/keranjang/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+    Route::patch('/keranjang/{item}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/keranjang/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
 
-        Route::get('/pre-order', [CartController::class, 'createPreorder'])->name('preorder.create');
-        Route::post('/pre-order', [CartController::class, 'storePreorder'])->name('preorder.store');
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    Route::get('/pre-order', [CartController::class, 'createPreorder'])->name('preorder.create');
+    Route::post('/pre-order', [CartController::class, 'storePreorder'])->name('preorder.store');
 });
 
 // ===== Admin (wajib login + harus admin) =====
