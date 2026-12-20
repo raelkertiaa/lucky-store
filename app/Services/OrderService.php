@@ -108,6 +108,49 @@ class OrderService
         });
     }
 
+        /**
+     * Simpan hasil cek ketersediaan pre-order oleh owner.
+     *
+     * @param array $results  [order_item_id => ['available' => bool, 'aroma_name' => string]]
+     */
+    public function checkPreorder(Order $order, array $results, int $adminId, ?string $adminNotes = null): Order
+    {
+        if ($order->status !== OrderStatus::PendingCheck) {
+            throw new InvalidArgumentException('Pesanan ini sudah dicek sebelumnya.');
+        }
+
+        return DB::transaction(function () use ($order, $results, $adminId, $adminNotes) {
+            foreach ($order->items as $item) {
+                $result = $results[$item->id] ?? null;
+                if (! $result) {
+                    continue;
+                }
+
+                $item->update([
+                    'availability' => $result['available'] ? 'available' : 'unavailable',
+                    // Owner boleh merapikan nama, misal "dior savage" → "Sauvage"
+                    'aroma_name' => trim($result['aroma_name'] ?? '') ?: $item->aroma_name,
+                ]);
+            }
+
+            $order->update(['checked_at' => now(), 'admin_notes' => $adminNotes]);
+            $this->recalculateTotals($order);
+
+            $anyAvailable = $order->items()->where('availability', 'available')->exists();
+
+            if (! $anyAvailable) {
+                return $this->changeStatus($order, OrderStatus::Cancelled, $adminId,
+                    'Semua aroma yang dipesan tidak tersedia di toko utama.');
+            }
+
+            $order->update([
+                'payment_deadline' => now()->addHours((int) Setting::get('payment_deadline_hours', 24)),
+            ]);
+
+            return $this->changeStatus($order, OrderStatus::AwaitingPayment, $adminId, 'Ketersediaan sudah dicek');
+        });
+    }
+
     public function recalculateTotals(Order $order): void
     {
         $available = $order->items()->where('availability', '!=', 'unavailable')->get();

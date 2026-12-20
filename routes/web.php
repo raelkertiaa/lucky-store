@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
@@ -81,6 +82,12 @@ Route::middleware(['auth', 'admin'])
 
         Route::get('pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');
+
+        Route::get('pesanan', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('pesanan/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::post('pesanan/{order}/cek', [AdminOrderController::class, 'check'])->name('orders.check');
+        Route::patch('pesanan/{order}/potongan', [AdminOrderController::class, 'discount'])->name('orders.discount');
+        Route::post('pesanan/{order}/batal', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
     });
 
 // Route login/register/lupa password dari Breeze
