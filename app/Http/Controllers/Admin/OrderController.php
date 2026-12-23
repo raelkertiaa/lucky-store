@@ -99,4 +99,30 @@ class OrderController extends Controller
 
         return back()->with('success', "Pesanan {$order->order_code} dibatalkan.");
     }
+
+    public function prepare(Order $order)
+    {
+        $updated = \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->first();
+
+            if ($locked->status !== OrderStatus::Processing || $locked->prepared_at) {
+                return false;
+            }
+
+            $locked->prepared_at = now();   // assignment langsung, tidak tergantung $fillable
+            $locked->save();
+
+            $locked->statusLogs()->create([
+                'from_status' => $locked->status->value,
+                'to_status' => $locked->status->value,
+                'changed_by' => auth()->id(),
+                'notes' => 'Owner mulai menyiapkan pesanan',
+            ]);
+
+            return true;
+        });
+
+        return back()->with($updated ? 'success' : 'error',
+            $updated ? 'Pesanan ditandai sedang disiapkan.' : 'Pesanan ini sudah ditandai sebelumnya.');
+    }
 }

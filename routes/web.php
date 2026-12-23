@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductSizeController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 
 // ===== Publik =====
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -44,6 +45,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pre-order', [CartController::class, 'createPreorder'])->name('preorder.create');
     Route::post('/pre-order', [CartController::class, 'storePreorder'])->name('preorder.store');
+
+    Route::post('/pesanan/{order}/bayar', [PaymentController::class, 'store'])->name('orders.pay');
 });
 
 // ===== Admin (wajib login + harus admin) =====
@@ -70,6 +73,8 @@ Route::middleware(['auth', 'admin'])
             ->except('show')
             ->names('products')
             ->parameters(['produk' => 'product']);
+
+        Route::post('pesanan/{order}/siapkan', [AdminOrderController::class, 'prepare'])->name('orders.prepare');
 
         // Tombol cepat aktif/nonaktif dari halaman daftar
         Route::patch('produk/{product}/toggle', [ProductController::class, 'toggle'])

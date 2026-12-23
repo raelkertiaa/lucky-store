@@ -44,10 +44,4 @@ enum OrderStatus: string
     {
         return in_array($next, $this->allowedNext(), true);
     }
-
-    /** Pelanggan masih boleh membatalkan sendiri? */
-    public function customerCanCancel(): bool
-    {
-        return in_array($this, [self::PendingCheck, self::AwaitingPayment], true);
-    }
 }

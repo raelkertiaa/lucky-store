@@ -131,6 +131,23 @@
                 </form>
             @endif
 
+            @if ($order->status === OrderStatus::Processing)
+                <div class="rounded-xl border border-gray-200 bg-white p-6 text-sm">
+                    <h3 class="font-semibold text-gray-900">Penyiapan</h3>
+                    @if ($order->prepared_at)
+                        <p class="mt-2 text-gray-600">Mulai disiapkan {{ $order->prepared_at->translatedFormat('d M Y, H:i') }}.</p>
+                    @else
+                        <p class="mt-2 text-gray-600">
+                            {{ $order->payment_method === 'cod' ? 'Pelanggan COD masih bisa membatalkan sampai tombol ini ditekan.' : 'Tandai saat mulai mengambil barang.' }}
+                        </p>
+                        <form method="POST" action="{{ route('admin.orders.prepare', $order) }}" class="mt-3">
+                            @csrf
+                            <button class="w-full rounded-lg bg-gold px-4 py-2 font-semibold text-gold-ink hover:bg-gold-light">Mulai siapkan</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
             @if ($order->status->canTransitionTo(OrderStatus::Cancelled))
                 <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="space-y-3 rounded-xl border border-red-200 bg-white p-6"
                       onsubmit="return confirm('Batalkan pesanan ini?')">

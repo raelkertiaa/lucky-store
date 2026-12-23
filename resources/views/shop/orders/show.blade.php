@@ -19,7 +19,15 @@
                     Owner sedang mengecek ketersediaan ke toko utama. Tagihan dikirim lewat WhatsApp setelah dicek.
                     @break
                 @case(OrderStatus::AwaitingPayment)
-                    Silakan bayar sebelum {{ $order->payment_deadline?->translatedFormat('d F Y, H:i') }}. Cara bayar tampil di sini pada tahap berikutnya.
+                    Pilih cara bayar di bawah.
+                    @break
+                @case(OrderStatus::WaitingVerification)
+                    Bukti pembayaranmu sedang dicek owner.
+                    @break
+                @case(OrderStatus::Processing)
+                    {{ $order->payment_method === 'cod'
+                        ? 'Pesanan diproses. Siapkan uang tunai ' . rupiah($order->payable()) . ' saat barang diantar.'
+                        : 'Pembayaran diterima. Pesanan sedang disiapkan.' }}
                     @break
                 @case(OrderStatus::Cancelled)
                     {{ $order->cancel_reason }}
@@ -55,6 +63,14 @@
             @endif
         </dl>
 
+        @if ($order->status === OrderStatus::AwaitingPayment)
+            @include('shop.orders._payment')
+        @endif
+
+        @if ($order->payment_method)
+            <p class="mt-8 text-[15px] text-silver">Cara bayar: <span class="text-ivory">{{ \App\Models\Payment::methodLabel($order->payment_method) }}</span></p>
+        @endif
+
         {{-- Riwayat status --}}
         <h2 class="mt-12 font-serif text-2xl italic text-ivory">Riwayat</h2>
         <ol class="mt-4 space-y-2 border-l border-charcoal-line pl-5 text-sm">
@@ -66,12 +82,21 @@
             @endforeach
         </ol>
 
-        @if ($order->status->customerCanCancel())
-            <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-12"
-                  onsubmit="return confirm('Batalkan pesanan {{ $order->order_code }}?')">
-                @csrf
-                <button class="text-sm text-muted hover:text-red-300">Batalkan pesanan</button>
-            </form>
+        @if ($order->customerCanCancel())
+    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-12"
+          onsubmit="return confirm('Batalkan pesanan {{ $order->order_code }}?')">
+        @csrf
+        <button class="text-sm text-muted hover:text-red-300">Batalkan pesanan</button>
+        @if ($order->payment_method === 'cod')
+            <p class="mt-1 text-xs text-muted">Bisa dibatalkan sampai owner mulai menyiapkan pesananmu.</p>
         @endif
+    </form>
+@elseif ($order->needsOwnerToCancel() && ($wa = \App\Models\Setting::get('store_whatsapp')))
+    <p class="mt-12 text-sm text-muted">
+        Perlu membatalkan?
+        <a href="https://wa.me/{{ $wa }}?text={{ urlencode('Halo, saya ingin membatalkan pesanan ' . $order->order_code) }}"
+           target="_blank" rel="noopener" class="border-b border-gold text-ivory hover:text-gold">Hubungi owner lewat WhatsApp</a>
+    </p>
+@endif
     </section>
 </x-layouts.shop>

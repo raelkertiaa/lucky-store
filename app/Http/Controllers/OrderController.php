@@ -32,7 +32,7 @@ class OrderController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
-        if (! $order->status->customerCanCancel()) {
+        if (! $order->customerCanCancel()) {
             return back()->with('error', 'Pesanan ini sudah tidak bisa dibatalkan. Hubungi owner lewat WhatsApp.');
         }
 

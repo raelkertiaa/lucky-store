@@ -89,8 +89,9 @@ class OrderService
             $order->status = $to;
 
             match ($to) {
-                OrderStatus::Processing => $order->paid_at ??= now(),
-                OrderStatus::Completed => $order->completed_at = now(),
+                // COD belum dibayar saat diproses; dibayar saat barang diterima (Selesai)
+                OrderStatus::Processing => $order->payment_method === 'cod' ? null : ($order->paid_at ??= now()),
+                OrderStatus::Completed => $order->fill(['completed_at' => now(), 'paid_at' => $order->paid_at ?? now()]),
                 OrderStatus::Cancelled => $order->fill(['cancelled_at' => now(), 'cancel_reason' => $notes]),
                 default => null,
             };
@@ -148,6 +149,41 @@ class OrderService
             ]);
 
             return $this->changeStatus($order, OrderStatus::AwaitingPayment, $adminId, 'Ketersediaan sudah dicek');
+        });
+    }
+
+        /**
+     * Pelanggan memilih cara bayar.
+     * - cod: langsung Diproses
+     * - qris/transfer/ewallet: simpan bukti, status Menunggu verifikasi
+     */
+    public function submitPayment(Order $order, string $method, ?\Illuminate\Http\UploadedFile $proof, int $userId): Order
+    {
+        if ($order->status !== OrderStatus::AwaitingPayment) {
+            throw new InvalidArgumentException('Pesanan ini tidak sedang menunggu pembayaran.');
+        }
+
+        if ($order->payment_deadline && $order->payment_deadline->isPast()) {
+            throw new InvalidArgumentException('Batas waktu pembayaran sudah lewat.');
+        }
+
+        return DB::transaction(function () use ($order, $method, $proof, $userId) {
+            $order->update(['payment_method' => $method]);
+
+            if ($method === 'cod') {
+                return $this->changeStatus($order, OrderStatus::Processing, $userId, 'Pelanggan memilih bayar di tempat (COD)');
+            }
+
+            // Disk 'local' = storage/app/private, TIDAK bisa diakses lewat URL
+            $path = $proof->store('payments', 'local');
+
+            $order->payments()->create([
+                'method' => $method,
+                'amount' => $order->payable(),
+                'proof_path' => $path,
+            ]);
+
+            return $this->changeStatus($order, OrderStatus::WaitingVerification, $userId, 'Bukti pembayaran diupload');
         });
     }
 
